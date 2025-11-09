@@ -9,41 +9,54 @@ function App() {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
-  // Load favorites from localStorage
+  // Load favorites on first render
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("favorites")) || [];
     setFavorites(saved);
   }, []);
 
-  // Save favorites to localStorage
+  // Save favorites when changed
   useEffect(() => {
     localStorage.setItem("favorites", JSON.stringify(favorites));
   }, [favorites]);
 
-  const searchBooks = async (query) => {
-    if (!query) return;
+  const searchBooks = async (searchQuery) => {
+    setQuery(searchQuery);
+
+    if (!searchQuery.trim()) {
+      setBooks([]);
+      return;
+    }
+
     setLoading(true);
     setError("");
     setBooks([]);
 
     try {
       const response = await fetch(
-        `https://openlibrary.org/search.json?title=${encodeURIComponent(query)}`
+        `https://openlibrary.org/search.json?title=${encodeURIComponent(
+          searchQuery
+        )}`
       );
+
+      if (!response.ok) throw new Error("Failed to fetch");
+
       const data = await response.json();
-      setBooks(data.docs.slice(0, 20)); // limit to 20 results
+      setBooks(data.docs.slice(0, 20));
     } catch (err) {
-      console.error("Error fetching books:", err);
-      setError("Something went wrong. Please try again later.");
+      console.log("Error Fetching Book", err);
+      setError("Unable to fetch books. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   const toggleFavorite = (book) => {
-    const isFav = favorites.some((fav) => fav.key === book.key);
-    if (isFav) {
+    const exists = favorites.some((fav) => fav.key === book.key);
+
+    if (exists) {
       setFavorites(favorites.filter((fav) => fav.key !== book.key));
     } else {
       setFavorites([...favorites, book]);
@@ -52,13 +65,17 @@ function App() {
 
   return (
     <div className="container">
-      <h1> Book Finder</h1>
+      <h1>Find Your Book</h1>
       <p className="subtitle">Search and save your favorite books!</p>
 
       <SearchBar onSearch={searchBooks} />
 
-      {loading && <p className="status">Loading books...</p>}
+      {loading && <p className="loading">Loading books…</p>}
       {error && <p className="error">{error}</p>}
+
+      {!loading && !error && query && books.length === 0 && (
+        <p className="no-results">No books found for “{query}”.</p>
+      )}
 
       {!loading && !error && books.length > 0 && (
         <BookList

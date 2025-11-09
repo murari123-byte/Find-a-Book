@@ -1,7 +1,6 @@
 import React from "react";
 import BookCard from "./BookCard";
 
-
 function BookList({ books, favorites, toggleFavorite }) {
   return (
     <div className="book-grid">

@@ -5,7 +5,7 @@ function SearchBar({ onSearch }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSearch(query);
+    onSearch(query.trim());
   };
 
   return (
@@ -16,7 +16,9 @@ function SearchBar({ onSearch }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <button type="submit">Search</button>
+      <button type="submit" disabled={!query.trim()}>
+        Search
+      </button>
     </form>
   );
 }
